@@ -2,57 +2,59 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
-void main() {
-  WidgetsFlutterBinding.ensureInitialized();
-  runApp(
-    MaterialApp(
+// Import tab widgets
+import 'events.dart';
+import 'registration.dart';
+import 'photo_upload.dart';
+
+void main() => runApp(const MyApp());
+
+class MyApp extends StatelessWidget {
+  const MyApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    const String appTitle = 'First App';
+    return MaterialApp(
+      title: appTitle,
       theme: ThemeData(
-        textTheme: GoogleFonts.chewyTextTheme(),
-        colorScheme: ColorScheme.fromSwatch(primarySwatch: Colors.orange),
-        scaffoldBackgroundColor: Colors.orange[100],
-      ),
-      home: Scaffold(
-        appBar: AppBar(
-          title: Text('Test App', style: GoogleFonts.chewy()),
-          backgroundColor: Colors.amberAccent,
+        colorScheme: ColorScheme.fromSeed(
+          seedColor: Colors.purple,
+          brightness: Brightness.light,
         ),
-        body: Container(
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-            children: [
-              Center(
-                child: OutlinedButton(
-                  style: OutlinedButton.styleFrom(
-                    minimumSize: Size(200, 80),
-                    padding: EdgeInsets.symmetric(vertical: 40, horizontal: 40),
-                    shape: StadiumBorder(),
-                    side: BorderSide(color: Colors.black, width: 3),
-                  ),
-                  child: Text('Big button'),
-                  onPressed: () {
-                    print('button clicked');
-                  },
-                ),
-              ),
-              Card(
-                elevation: 8,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(30),
-                ),
-                margin: EdgeInsets.all(50),
-                child: Column(
-                  children: [
-                    Image.asset('assets/SAM_0824.jpg'),
-                    Center(
-                      child: Text('Hey! I love big long sentences baby!!!'),
-                    ),
-                  ],
-                ),
-              ),
+        textTheme: TextTheme(
+          displayLarge: const TextStyle(
+            fontSize: 72,
+            fontWeight: FontWeight.bold,
+          ),
+          titleLarge: GoogleFonts.oswald(
+            fontSize: 30,
+            fontStyle: FontStyle.italic,
+          ),
+          titleMedium: GoogleFonts.oswald(
+            fontSize: 25,
+            fontStyle: FontStyle.italic,
+          ),
+          bodyMedium: GoogleFonts.merriweather(),
+          displaySmall: GoogleFonts.pacifico(),
+        ),
+      ),
+      home: DefaultTabController(
+        length: 3,
+        child: Scaffold(
+          appBar: AppBar(title: Text(appTitle)),
+          body: TabBarView(
+            children: [Registration(), ImageGeneration(), PhotoUpload()],
+          ),
+          bottomNavigationBar: const TabBar(
+            tabs: [
+              Tab(icon: Icon(Icons.face)),
+              Tab(icon: Icon(Icons.photo_camera)),
+              Tab(icon: Icon(Icons.burst_mode)),
             ],
           ),
         ),
       ),
-    ),
-  );
+    );
+  }
 }
