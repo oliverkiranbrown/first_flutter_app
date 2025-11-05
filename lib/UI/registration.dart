@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
-import 'logic/username_generator.dart';
+import '../widgets/textFieldInput.dart';
+import '../utils/username_generator.dart';
 import 'dart:core';
 
 class Registration extends StatefulWidget {
@@ -14,7 +15,7 @@ class _RegistrationState extends State<Registration> {
   final TextEditingController _emailController = TextEditingController();
   final TextEditingController _phoneController = TextEditingController();
 
-  final _formKey = GlobalKey<FormState>();
+  final _registrationFormKey = GlobalKey<FormState>();
 
   @override
   Widget build(BuildContext context) {
@@ -29,7 +30,7 @@ class _RegistrationState extends State<Registration> {
             borderRadius: BorderRadius.circular(16),
           ),
           child: Form(
-            key: _formKey,
+            key: _registrationFormKey,
             child: Padding(
               padding: EdgeInsets.all(16),
               child: Column(
@@ -47,7 +48,7 @@ class _RegistrationState extends State<Registration> {
                     child: ElevatedButton(
                       onPressed: () async {
                         // Validator returns true if form is valid, false if not
-                        if (_formKey.currentState!.validate()) {
+                        if (_registrationFormKey.currentState!.validate()) {
                           String username = await generateUsername();
                           showDialog(
                             context: context,
@@ -85,40 +86,6 @@ class _RegistrationState extends State<Registration> {
           ),
         ),
       ),
-    );
-  }
-}
-
-class MyTextField extends StatelessWidget {
-  final String hint;
-  final TextEditingController controller;
-  final String? Function(String?)? validator;
-
-  const MyTextField({
-    super.key,
-    required this.hint,
-    required this.controller,
-    this.validator,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return TextFormField(
-      controller: controller,
-      decoration: InputDecoration(
-        hintText: hint,
-        border: const OutlineInputBorder(),
-        labelStyle: Theme.of(context).textTheme.bodyMedium, // use theme
-      ),
-      validator:
-          validator ??
-          (value) {
-            if (value == null || value.isEmpty) {
-              return 'Please enter some text';
-            }
-            return null;
-          },
-      style: Theme.of(context).textTheme.bodyMedium, // typed text
     );
   }
 }

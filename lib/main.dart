@@ -3,9 +3,9 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 // Import tab widgets
-import 'events.dart';
-import 'registration.dart';
-import 'photo_upload.dart';
+import 'UI/events_input.dart';
+import 'UI/registration.dart';
+import 'UI/photo_upload.dart';
 
 void main() => runApp(const MyApp());
 
@@ -44,12 +44,12 @@ class MyApp extends StatelessWidget {
         child: Scaffold(
           appBar: AppBar(title: Text(appTitle)),
           body: TabBarView(
-            children: [Registration(), ImageGeneration(), PhotoUpload()],
+            children: [Registration(), EventForm(), PhotoUpload()],
           ),
           bottomNavigationBar: const TabBar(
             tabs: [
               Tab(icon: Icon(Icons.face)),
-              Tab(icon: Icon(Icons.photo_camera)),
+              Tab(icon: Icon(Icons.event)),
               Tab(icon: Icon(Icons.burst_mode)),
             ],
           ),

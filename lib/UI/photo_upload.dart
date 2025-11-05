@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
-class ImageGeneration extends StatelessWidget {
-  const ImageGeneration({super.key});
+class PhotoUpload extends StatelessWidget {
+  const PhotoUpload({super.key});
 
   @override
   Widget build(BuildContext context) {

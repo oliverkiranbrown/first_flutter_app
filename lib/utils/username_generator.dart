@@ -18,5 +18,5 @@ Future<String> generateUsername() async {
 
   List usernameList = idx.map((i) => words[i]).toList();
 
-  return "${usernameList.join("-")}";
+  return usernameList.join("-");
 }
