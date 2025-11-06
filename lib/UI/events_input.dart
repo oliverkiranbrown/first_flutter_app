@@ -6,8 +6,10 @@ import 'package:flutter_datetime_picker_plus/flutter_datetime_picker_plus.dart';
 import 'package:intl/intl.dart'; // for date formatting
 import '../utils/event_image_generator.dart';
 import 'dart:ui' as ui;
-import 'package:path_provider/path_provider.dart';
 import 'dart:io';
+
+// a variable to check the state of the event type
+enum EventType { hudl, chirp }
 
 class EventForm extends StatefulWidget {
   const EventForm({super.key});
@@ -21,6 +23,8 @@ class _EventFormState extends State<EventForm> {
   final TextEditingController _eventTimeController = TextEditingController();
   final TextEditingController _eventLocationController =
       TextEditingController();
+  EventType _selectedEventType = EventType.hudl;
+
   final GlobalKey _eventGraphicKey = GlobalKey();
 
   final _eventFormKey = GlobalKey<FormState>();
@@ -45,6 +49,26 @@ class _EventFormState extends State<EventForm> {
     }
   }
 
+  /// Method to get an event color
+  // utility
+  Color _getCardColor() {
+    switch (_selectedEventType) {
+      case EventType.hudl:
+        return Colors.blue.shade200;
+      case EventType.chirp:
+        return Colors.green.shade200;
+    }
+  }
+
+  IconData _getCardIcon() {
+    switch (_selectedEventType) {
+      case EventType.hudl:
+        return Icons.people;
+      case EventType.chirp:
+        return Icons.call;
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Center(
@@ -52,7 +76,7 @@ class _EventFormState extends State<EventForm> {
         width: 500,
         height: 400,
         child: Card(
-          color: Colors.blue.shade100,
+          color: _getCardColor(),
           elevation: 8,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(16),
@@ -64,6 +88,10 @@ class _EventFormState extends State<EventForm> {
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
+                  Text(
+                    'Create a ${_selectedEventType == EventType.hudl ? 'hudl' : 'chirp'}',
+                    style: Theme.of(context).textTheme.titleMedium,
+                  ),
                   MyTextField(
                     hint: 'Event Title:',
                     controller: _eventTitleController,
@@ -83,6 +111,24 @@ class _EventFormState extends State<EventForm> {
                     hint: 'Event Location:',
                     controller: _eventLocationController,
                   ),
+                  ToggleButtons(
+                    isSelected: [
+                      _selectedEventType == EventType.hudl,
+                      _selectedEventType == EventType.chirp,
+                    ],
+                    onPressed: (int index) {
+                      setState(() {
+                        _selectedEventType = index == 0
+                            ? EventType.hudl
+                            : EventType.chirp;
+                      });
+                    },
+                    children: const <Widget>[
+                      Icon(Icons.people),
+                      Icon(Icons.call),
+                    ],
+                  ),
+                  // date picker object
                   TextButton(
                     onPressed: () {
                       DatePicker.showDateTimePicker(
@@ -115,7 +161,7 @@ class _EventFormState extends State<EventForm> {
                             context: context,
                             builder: (context) => AlertDialog(
                               title: Text(
-                                "New Event!",
+                                "New ${_selectedEventType == EventType.hudl ? 'hudl' : 'chirp'}!",
                                 textAlign: TextAlign.center,
                                 style: Theme.of(context).textTheme.titleMedium,
                               ),
@@ -128,6 +174,8 @@ class _EventFormState extends State<EventForm> {
                                       title: _eventTitleController.text,
                                       location: _eventLocationController.text,
                                       time: _eventTimeController.text,
+                                      backgroundColor: _getCardColor(),
+                                      eventIcon: _getCardIcon(),
                                     ),
                                   ),
                                 ],

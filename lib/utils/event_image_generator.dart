@@ -1,15 +1,20 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 class EventImage extends StatelessWidget {
   final String title;
   final String location;
   final String time;
+  final Color backgroundColor;
+  final IconData eventIcon;
 
   const EventImage({
     super.key,
     required this.title,
     required this.location,
     required this.time,
+    required this.backgroundColor,
+    required this.eventIcon,
   });
 
   @override
@@ -18,7 +23,7 @@ class EventImage extends StatelessWidget {
       width: 400,
       height: 200,
       decoration: BoxDecoration(
-        color: Colors.deepPurple.shade200,
+        color: backgroundColor,
         borderRadius: BorderRadius.circular(16),
       ),
       child: Stack(
@@ -27,7 +32,7 @@ class EventImage extends StatelessWidget {
           Align(
             alignment: Alignment.centerRight,
             child: Icon(
-              Icons.event, // choose any Google icon here
+              eventIcon, // choose any Google icon here
               size: 120,
               color: Colors.white.withValues(alpha: 0.5),
             ),
@@ -62,11 +67,7 @@ class EventImage extends StatelessWidget {
                 const SizedBox(height: 8),
                 Row(
                   children: [
-                    const Icon(
-                      Icons.location_on,
-                      color: Colors.white,
-                      size: 18,
-                    ),
+                    Icon(Icons.place, color: Colors.white, size: 18),
                     const SizedBox(width: 6),
                     Text(location, style: const TextStyle(color: Colors.white)),
                   ],
