@@ -32,7 +32,7 @@ class MyApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const String appTitle = 'First App';
+    var appTitle = 'hudl';
     return MaterialApp(
       title: appTitle,
       theme: ThemeData(

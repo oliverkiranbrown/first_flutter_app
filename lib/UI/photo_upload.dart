@@ -1,3 +1,5 @@
+import 'package:flutter_svg/flutter_svg.dart';
+
 import 'package:flutter/material.dart';
 
 class PhotoUpload extends StatelessWidget {
@@ -5,6 +7,11 @@ class PhotoUpload extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Center(child: Text('Image gen goes here'));
+    return Center(
+      child: Container(
+        margin: const EdgeInsets.all(10.0),
+        child: SvgPicture.asset('../../assets/img/left-pingu.svg'),
+      ),
+    );
   }
 }
