@@ -10,67 +10,140 @@ import 'UI/events_input.dart';
 import 'UI/registration.dart';
 import 'UI/photo_upload.dart';
 
+// import signup/login logic
+import 'UI/auth/auth_router.dart';
+
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
-
-  // is the user logged in?
-  FirebaseAuth.instance.authStateChanges().listen((User? user) {
-    if (user == null) {
-      print('User is currently signed out!');
-    } else {
-      print('User is signed in!');
-    }
-  });
-
-  runApp(const MyApp());
+  runApp(const Root());
 }
 
-class MyApp extends StatelessWidget {
-  const MyApp({super.key});
+class Root extends StatelessWidget {
+  const Root({super.key});
 
   @override
   Widget build(BuildContext context) {
-    var appTitle = 'hudl';
+    final Color seedColor = Colors.deepOrange;
+
     return MaterialApp(
-      title: appTitle,
+      debugShowCheckedModeBanner: false,
+      title: 'HudlUp',
       theme: ThemeData(
+        brightness: Brightness.light,
         colorScheme: ColorScheme.fromSeed(
-          seedColor: Colors.purple,
+          seedColor: seedColor,
           brightness: Brightness.light,
         ),
-        textTheme: TextTheme(
-          displayLarge: const TextStyle(
-            fontSize: 72,
+        scaffoldBackgroundColor: Colors.grey[50],
+        primaryColor: seedColor,
+        appBarTheme: AppBarTheme(
+          backgroundColor: Colors.transparent,
+          elevation: 0,
+          iconTheme: IconThemeData(color: seedColor),
+          titleTextStyle: GoogleFonts.oswald(
+            fontSize: 24,
             fontWeight: FontWeight.bold,
+            color: seedColor,
           ),
+        ),
+        cardTheme: CardThemeData(
+          color: Colors.white,
+          elevation: 4,
+          shadowColor: Colors.black.withOpacity(0.1),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+          ),
+          margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+        ),
+        elevatedButtonTheme: ElevatedButtonThemeData(
+          style: ElevatedButton.styleFrom(
+            backgroundColor: seedColor,
+            foregroundColor: Colors.white,
+            textStyle: GoogleFonts.oswald(
+              fontSize: 16,
+              fontWeight: FontWeight.bold,
+            ),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(16),
+            ),
+            elevation: 4,
+            shadowColor: seedColor.withOpacity(0.3),
+            padding: const EdgeInsets.symmetric(vertical: 16),
+          ),
+        ),
+        textTheme: TextTheme(
+          displayLarge: GoogleFonts.oswald(
+            fontSize: 48,
+            fontWeight: FontWeight.bold,
+            color: Colors.black87,
+          ),
+          displaySmall: GoogleFonts.pacifico(fontSize: 36, color: seedColor),
           titleLarge: GoogleFonts.oswald(
-            fontSize: 30,
-            fontStyle: FontStyle.italic,
+            fontSize: 28,
+            fontWeight: FontWeight.bold,
+            color: Colors.black87,
           ),
           titleMedium: GoogleFonts.oswald(
-            fontSize: 25,
-            fontStyle: FontStyle.italic,
+            fontSize: 22,
+            fontWeight: FontWeight.bold,
+            color: Colors.black87,
           ),
-          bodyMedium: GoogleFonts.merriweather(),
-          displaySmall: GoogleFonts.pacifico(),
+          bodyLarge: GoogleFonts.aldrich(fontSize: 16, color: Colors.black87),
+          bodyMedium: GoogleFonts.aldrich(fontSize: 14, color: Colors.black54),
+        ),
+        inputDecorationTheme: InputDecorationTheme(
+          filled: true,
+          fillColor: Colors.white,
+          contentPadding: const EdgeInsets.symmetric(
+            horizontal: 16,
+            vertical: 20,
+          ),
+          border: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(16),
+            borderSide: BorderSide.none,
+          ),
+        ),
+        bottomNavigationBarTheme: BottomNavigationBarThemeData(
+          backgroundColor: Colors.white,
+          selectedItemColor: seedColor,
+          unselectedItemColor: Colors.grey[400],
+          showUnselectedLabels: true,
         ),
       ),
-      home: DefaultTabController(
-        length: 3,
-        child: Scaffold(
-          appBar: AppBar(title: Text(appTitle)),
-          body: TabBarView(
-            children: [Registration(), EventForm(), PhotoUpload()],
-          ),
-          bottomNavigationBar: const TabBar(
-            tabs: [
-              Tab(icon: Icon(Icons.face)),
-              Tab(icon: Icon(Icons.event)),
-              Tab(icon: Icon(Icons.burst_mode)),
-            ],
-          ),
+      home: StreamBuilder<User?>(
+        stream: FirebaseAuth.instance.authStateChanges(),
+        builder: (context, snapshot) {
+          if (snapshot.hasData) {
+            return const MainTabs();
+          } else {
+            return const AuthRouter();
+          }
+        },
+      ),
+    );
+  }
+}
+
+class MainTabs extends StatelessWidget {
+  const MainTabs({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    var appTitle = 'HudlUp';
+    return DefaultTabController(
+      length: 3,
+      child: Scaffold(
+        appBar: AppBar(title: Text(appTitle)),
+        body: TabBarView(
+          children: [Registration(), EventForm(), PhotoUpload()],
+        ),
+        bottomNavigationBar: const TabBar(
+          tabs: [
+            Tab(icon: Icon(Icons.face)),
+            Tab(icon: Icon(Icons.event)),
+            Tab(icon: Icon(Icons.burst_mode)),
+          ],
         ),
       ),
     );
