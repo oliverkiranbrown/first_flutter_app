@@ -1,20 +1,114 @@
-//import 'package:flutter_svg/flutter_svg.dart';
-
+import 'dart:io';
 import 'package:flutter/material.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_storage/firebase_storage.dart';
+import 'package:image_picker/image_picker.dart';
+//import 'package:cloud_firestore/cloud_firestore.dart'; // optional
 
-class PhotoUpload extends StatelessWidget {
-  const PhotoUpload({super.key});
+class PhotoUpload extends StatefulWidget {
+  @override
+  _ProfilePhotoWidgetState createState() => _ProfilePhotoWidgetState();
+}
+
+class _ProfilePhotoWidgetState extends State<PhotoUpload> {
+  String? _downloadUrl;
+  bool _uploading = false;
+  final ImagePicker _picker = ImagePicker();
+
+  @override
+  void initState() {
+    super.initState();
+    _loadExistingPhoto();
+  }
+
+  Future<void> _loadExistingPhoto() async {
+    final user = FirebaseAuth.instance.currentUser;
+    if (user == null) return;
+
+    // Try to get download URL directly from Storage path:
+    try {
+      final ref = FirebaseStorage.instance.ref().child(
+        'user_uploads/${user.uid}/profile.jpg',
+      );
+      final url = await ref.getDownloadURL();
+      setState(() => _downloadUrl = url);
+    } catch (e) {
+      // file may not exist — ignore
+    }
+  }
+
+  Future<void> _pickAndUpload() async {
+    final user = FirebaseAuth.instance.currentUser;
+    if (user == null) {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('Not signed in')));
+      return;
+    }
+
+    final XFile? picked = await _picker.pickImage(
+      source: ImageSource.gallery,
+      maxWidth: 1600,
+    );
+    if (picked == null) return;
+
+    //final file = File(picked.path);
+    final bytes = await picked.readAsBytes();
+
+    final storageRef = FirebaseStorage.instance.ref().child(
+      'user_uploads/${user.uid}/profile.jpg',
+    );
+
+    print(storageRef);
+
+    setState(() => _uploading = true);
+    try {
+      final uploadTask = storageRef.putData(bytes);
+
+      // listen to progress (optional)
+      uploadTask.snapshotEvents.listen((snapshot) {
+        final progress = snapshot.bytesTransferred / (snapshot.totalBytes);
+        print(progress);
+        // you can setState with progress if you want a progress bar
+      });
+
+      final snapshot = await uploadTask;
+      final url = await snapshot.ref.getDownloadURL();
+
+      setState(() {
+        _downloadUrl = url;
+      });
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('Upload complete')));
+    } on FirebaseException catch (e) {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('Upload failed: ${e.message}')));
+    } finally {
+      setState(() => _uploading = false);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
-    return Center(
-      child: Container(
-        margin: const EdgeInsets.all(10.0),
-        //child: SvgPicture.asset('../../assets/img/left-pingu.svg'),
-        child: const Image(
-          image: AssetImage('../../assets/img/HudlUp_Mock_Double.png'),
-        ),
-      ),
+    final display = _downloadUrl != null
+        ? Image.network(_downloadUrl!, fit: BoxFit.cover)
+        : Icon(Icons.account_circle_rounded, size: 120);
+
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        SizedBox(width: 140, height: 140, child: ClipOval(child: display)),
+        const SizedBox(height: 12),
+        _uploading
+            ? CircularProgressIndicator()
+            : ElevatedButton.icon(
+                icon: Icon(Icons.upload),
+                label: Text('Upload / Replace Photo'),
+                onPressed: _pickAndUpload,
+              ),
+      ],
     );
   }
 }

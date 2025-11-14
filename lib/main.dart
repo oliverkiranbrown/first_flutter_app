@@ -9,6 +9,7 @@ import 'firebase_options.dart';
 import 'UI/events_input.dart';
 import 'UI/registration.dart';
 import 'UI/photo_upload.dart';
+import 'UI/home.dart';
 
 // import signup/login logic
 import 'UI/auth/auth_router.dart';
@@ -132,16 +133,17 @@ class MainTabs extends StatelessWidget {
   Widget build(BuildContext context) {
     var appTitle = 'HudlUp';
     return DefaultTabController(
-      length: 3,
+      length: 4,
       child: Scaffold(
         appBar: AppBar(title: Text(appTitle)),
         body: TabBarView(
-          children: [Registration(), EventForm(), PhotoUpload()],
+          children: [Registration(), EventForm(), Home(), PhotoUpload()],
         ),
         bottomNavigationBar: const TabBar(
           tabs: [
             Tab(icon: Icon(Icons.face)),
             Tab(icon: Icon(Icons.event)),
+            Tab(icon: Icon(Icons.home_filled)),
             Tab(icon: Icon(Icons.burst_mode)),
           ],
         ),
