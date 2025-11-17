@@ -59,21 +59,43 @@ class _ProfilePhotoWidgetState extends State<PhotoUpload> {
       'user_uploads/${user.uid}/profile.jpg',
     );
 
-    print(storageRef);
+    print('Starting upload to: ${storageRef.fullPath}'); // Log the target path
 
     setState(() => _uploading = true);
     try {
       final uploadTask = storageRef.putData(bytes);
 
-      // listen to progress (optional)
       uploadTask.snapshotEvents.listen((snapshot) {
-        final progress = snapshot.bytesTransferred / (snapshot.totalBytes);
-        print(progress);
-        // you can setState with progress if you want a progress bar
+        switch (snapshot.state) {
+          case TaskState.running:
+            final progress = snapshot.bytesTransferred / (snapshot.totalBytes);
+            print(
+              "Upload is RUNNING: ${progress * 100}% complete. Bytes: ${snapshot.bytesTransferred}/${snapshot.totalBytes}",
+            );
+            // You can setState with progress here if you want a progress bar
+            break;
+          case TaskState.paused:
+            print("Upload is PAUSED.");
+            break;
+          case TaskState.canceled:
+            print("Upload was CANCELED.");
+            break;
+          case TaskState.error:
+            print(
+              "Upload encountered an ERROR: ${TaskState.error}",
+            ); // This is crucial!
+            // You might want to display an error message here too
+            break;
+          case TaskState.success:
+            print("Upload SUCCESSFUL.");
+            break;
+        }
       });
 
       final snapshot = await uploadTask;
       final url = await snapshot.ref.getDownloadURL();
+
+      print('The URL isL ${url}');
 
       setState(() {
         _downloadUrl = url;
