@@ -3,7 +3,13 @@ import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_storage/firebase_storage.dart';
 import 'package:image_picker/image_picker.dart';
-//import 'package:cloud_firestore/cloud_firestore.dart'; // optional
+import 'package:cloud_firestore/cloud_firestore.dart'; // optional
+
+// Note: firestore is used to dump big BLOB files (large binary objects)
+// Meanwhile, Firebase is used to store the filepaths TO those blobs in storage
+// You have to pay to use storage. You don't have to pay to use Firestore.
+// Therefore, I'll try uploading events and getting some kind of personal view
+// using firestore instead of firebase storage.
 
 class PhotoUpload extends StatefulWidget {
   @override
