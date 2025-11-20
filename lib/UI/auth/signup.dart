@@ -1,6 +1,8 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import '../../utils/username_generator.dart';
 
 class Signup extends StatelessWidget {
   Signup({super.key});
@@ -13,7 +15,7 @@ class Signup extends StatelessWidget {
     final theme = Theme.of(context);
 
     return Scaffold(
-      backgroundColor: theme.colorScheme.background,
+      backgroundColor: theme.colorScheme.surface,
       resizeToAvoidBottomInset: true,
       body: SafeArea(
         child: SingleChildScrollView(
@@ -37,7 +39,7 @@ class Signup extends StatelessWidget {
                 'Sign up to get started!',
                 textAlign: TextAlign.center,
                 style: theme.textTheme.bodyMedium?.copyWith(
-                  color: theme.colorScheme.onBackground.withOpacity(0.7),
+                  color: theme.colorScheme.onSurface.withValues(alpha: 0.7),
                 ),
               ),
               const SizedBox(height: 60),
@@ -106,7 +108,7 @@ class Signup extends StatelessWidget {
                 : null,
             hintText: hint,
             hintStyle: theme.textTheme.bodyMedium?.copyWith(
-              color: theme.colorScheme.onSurface.withOpacity(0.5),
+              color: theme.colorScheme.onSurface.withValues(alpha: .5),
             ),
             filled: true,
             fillColor: theme.colorScheme.surface,
@@ -134,14 +136,43 @@ class Signup extends StatelessWidget {
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         backgroundColor: theme.colorScheme.primary,
         elevation: 6,
-        shadowColor: theme.colorScheme.primary.withOpacity(0.3),
+        shadowColor: theme.colorScheme.primary.withValues(alpha: 0.3),
       ),
       onPressed: () async {
         try {
+          // create a new user
           await FirebaseAuth.instance.createUserWithEmailAndPassword(
             email: _emailController.text.trim(),
             password: _passwordController.text.trim(),
           );
+
+          // generate a user ID
+          String username = await generateUsername();
+          User? user = FirebaseAuth.instance.currentUser;
+          await user?.updateDisplayName(username);
+          await user?.reload(); // refresh local user data
+          user = FirebaseAuth.instance.currentUser;
+
+          // Sign-in and out to propogate changes
+          await FirebaseAuth.instance.signOut();
+          await FirebaseAuth.instance.signInWithEmailAndPassword(
+            email: _emailController.text.trim(),
+            password: _passwordController.text.trim(),
+          );
+          /* This isn't working because of permissions
+
+          // Store the user
+          await FirebaseFirestore.instance
+              .collection('users')
+              .doc(user!.uid)
+              .set({
+                'uid': user.uid,
+                'email': user.email,
+                'username': username,
+                'createdAt': FieldValue.serverTimestamp(),
+              });
+
+          */
         } on FirebaseAuthException catch (e) {
           ScaffoldMessenger.of(
             context,
@@ -167,7 +198,7 @@ class Signup extends StatelessWidget {
       child: RichText(
         text: TextSpan(
           style: theme.textTheme.bodyMedium?.copyWith(
-            color: theme.colorScheme.onBackground,
+            color: theme.colorScheme.onSurface,
           ),
           children: [
             const TextSpan(text: "Already have an account? "),

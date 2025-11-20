@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_storage/firebase_storage.dart';
@@ -126,6 +127,7 @@ class _ProfilePhotoWidgetState extends State<PhotoUpload> {
 
     return Column(
       mainAxisSize: MainAxisSize.min,
+      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
       children: [
         SizedBox(width: 140, height: 140, child: ClipOval(child: display)),
         const SizedBox(height: 12),
@@ -136,6 +138,21 @@ class _ProfilePhotoWidgetState extends State<PhotoUpload> {
                 label: Text('Upload / Replace Photo'),
                 onPressed: _pickAndUpload,
               ),
+        SizedBox(width: 140, height: 40),
+        RichText(
+          text: TextSpan(
+            text: 'Log Out',
+            style: DefaultTextStyle.of(context).style.copyWith(
+              color: Theme.of(context).colorScheme.primary,
+              fontWeight: FontWeight.bold,
+            ),
+            recognizer: TapGestureRecognizer()
+              ..onTap = () async {
+                await FirebaseAuth.instance.signOut();
+                Navigator.pushReplacementNamed(context, '/login');
+              },
+          ),
+        ),
       ],
     );
   }

@@ -51,7 +51,7 @@ class Root extends StatelessWidget {
         cardTheme: CardThemeData(
           color: Colors.white,
           elevation: 4,
-          shadowColor: Colors.black.withOpacity(0.1),
+          shadowColor: Colors.black.withValues(alpha: .1),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(16),
           ),
@@ -131,17 +131,41 @@ class MainTabs extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    var appTitle = 'HudlUp';
+    User? user = FirebaseAuth.instance.currentUser;
+    if (user == null) {
+      throw Exception('No authenticated user found');
+    }
+
+    final displayName = user.displayName;
+    if (displayName == null || displayName.isEmpty) {
+      throw Exception('User Display name not set');
+    }
+
+    var appTitle = 'hudl';
+
     return DefaultTabController(
-      length: 4,
+      length: 3,
       child: Scaffold(
-        appBar: AppBar(title: Text(appTitle)),
-        body: TabBarView(
-          children: [Registration(), EventForm(), Home(), PhotoUpload()],
+        appBar: AppBar(
+          title: Column(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              Text(
+                appTitle,
+                style: Theme.of(context).appBarTheme.titleTextStyle,
+              ),
+              Text(
+                displayName,
+                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                  color: Theme.of(context).primaryColor,
+                ),
+              ),
+            ],
+          ),
         ),
+        body: TabBarView(children: [EventForm(), Home(), PhotoUpload()]),
         bottomNavigationBar: const TabBar(
           tabs: [
-            Tab(icon: Icon(Icons.face)),
             Tab(icon: Icon(Icons.event)),
             Tab(icon: Icon(Icons.home_filled)),
             Tab(icon: Icon(Icons.burst_mode)),
