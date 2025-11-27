@@ -26,15 +26,9 @@ class DefaultFirebaseOptions {
           'you can reconfigure this by running the FlutterFire CLI again.',
         );
       case TargetPlatform.iOS:
-        throw UnsupportedError(
-          'DefaultFirebaseOptions have not been configured for ios - '
-          'you can reconfigure this by running the FlutterFire CLI again.',
-        );
+        return ios;
       case TargetPlatform.macOS:
-        throw UnsupportedError(
-          'DefaultFirebaseOptions have not been configured for macos - '
-          'you can reconfigure this by running the FlutterFire CLI again.',
-        );
+        return macos;
       case TargetPlatform.windows:
         throw UnsupportedError(
           'DefaultFirebaseOptions have not been configured for windows - '
@@ -59,6 +53,24 @@ class DefaultFirebaseOptions {
     projectId: 'oliverkiranbrown-first-a-bb032',
     authDomain: 'oliverkiranbrown-first-a-bb032.firebaseapp.com',
     storageBucket: 'oliverkiranbrown-first-a-bb032.firebasestorage.app',
+  );
+
+  static const FirebaseOptions macos = FirebaseOptions(
+    apiKey: 'AIzaSyDeslFM3hlI8W43HIuyw0QwShFNUCVtNW8',
+    appId: '1:753190848479:ios:8be08fd5073df7a455666a',
+    messagingSenderId: '753190848479',
+    projectId: 'oliverkiranbrown-first-a-bb032',
+    storageBucket: 'oliverkiranbrown-first-a-bb032.firebasestorage.app',
+    iosBundleId: 'com.example.firstApp',
+  );
+
+  static const FirebaseOptions ios = FirebaseOptions(
+    apiKey: 'AIzaSyDeslFM3hlI8W43HIuyw0QwShFNUCVtNW8',
+    appId: '1:753190848479:ios:8be08fd5073df7a455666a',
+    messagingSenderId: '753190848479',
+    projectId: 'oliverkiranbrown-first-a-bb032',
+    storageBucket: 'oliverkiranbrown-first-a-bb032.firebasestorage.app',
+    iosBundleId: 'com.example.firstApp',
   );
 
 }

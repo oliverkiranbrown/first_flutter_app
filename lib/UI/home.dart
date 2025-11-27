@@ -13,7 +13,8 @@ class Home extends StatelessWidget {
         margin: const EdgeInsets.all(10.0),
         //child: SvgPicture.asset('../../assets/img/left-pingu.svg'),
         child: const Image(
-          image: AssetImage('../../assets/img/HudlUp_Mock_Double.png'),
+          //image: AssetImage('../../assets/img/HudlUp_Mock_Double.png'),
+          image: AssetImage('assets/img/HudlUp_Mock_Double.png'),
         ),
       ),
     );

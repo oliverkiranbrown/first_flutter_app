@@ -74,7 +74,7 @@ class _EventFormState extends State<EventForm> {
     return Center(
       child: SizedBox(
         width: 500,
-        height: 400,
+        height: 500,
         child: Card(
           color: _getCardColor(),
           elevation: 8,
@@ -84,7 +84,7 @@ class _EventFormState extends State<EventForm> {
           child: Form(
             key: _eventFormKey,
             child: Padding(
-              padding: EdgeInsets.all(16),
+              padding: EdgeInsets.all(20),
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
